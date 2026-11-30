@@ -89,3 +89,16 @@ input[type="search"]:focus, select:focus, summary:focus-visible, .tile:focus-vis
 .subtiles { margin-top: 12px; padding: 12px; background: var(--surface); border-radius: 4px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 .subtiles[hidden] { display: none; }
 .tile.sub { padding: 10px 12px; border-top-width: 1px; font-size: .9375rem; }
+
+/* contact */
+.contact { margin-top: 24px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px; }
+.contact[hidden] { display: none; }
+.contact-title { margin: 0 0 8px; font-size: 1.0625rem; }
+.contact-status { display: inline-block; margin: 0 0 8px; padding: 0 8px; border-radius: 3px; font-size: .8125rem; font-weight: 600; }
+.contact-status[hidden] { display: none; }
+.contact-status.open { background: #defbe6; color: #0e6027; }
+.contact-status.closed { background: #e5e8ee; color: var(--muted); }
+.contact-list { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.contact-list dt { color: var(--muted); font-size: .875rem; }
+.contact-list dd { margin: 0; }
+.contact-list a { color: var(--accent); }

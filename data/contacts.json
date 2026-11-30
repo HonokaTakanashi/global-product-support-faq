@@ -1,0 +1,64 @@
+{
+  "contacts": [
+    {
+      "region": "jp",
+      "phone": "+81-555-0100",
+      "email": "support-jp@example.com",
+      "timezone": "Asia/Tokyo",
+      "schedule": { "days": [1, 2, 3, 4, 5], "open": "09:00", "close": "17:00" },
+      "hours": {
+        "ja": "月〜金 9:00〜17:00(日本標準時)",
+        "en": "Mon–Fri 9:00–17:00 (Japan Standard Time)",
+        "zh": "周一至周五 9:00–17:00(日本标准时间)"
+      }
+    },
+    {
+      "region": "na",
+      "phone": "+1-555-0100",
+      "email": "support-na@example.com",
+      "timezone": "America/New_York",
+      "schedule": { "days": [1, 2, 3, 4, 5], "open": "09:00", "close": "17:00" },
+      "hours": {
+        "ja": "月〜金 9:00〜17:00(米国東部時間)",
+        "en": "Mon–Fri 9:00–17:00 (US Eastern Time)",
+        "zh": "周一至周五 9:00–17:00(美国东部时间)"
+      }
+    },
+    {
+      "region": "eu",
+      "phone": "+49-555-0100",
+      "email": "support-eu@example.com",
+      "timezone": "Europe/Berlin",
+      "schedule": { "days": [1, 2, 3, 4, 5], "open": "09:00", "close": "17:00" },
+      "hours": {
+        "ja": "月〜金 9:00〜17:00(中央ヨーロッパ時間)",
+        "en": "Mon–Fri 9:00–17:00 (Central European Time)",
+        "zh": "周一至周五 9:00–17:00(中欧时间)"
+      }
+    },
+    {
+      "region": "cn",
+      "phone": "+86-555-0100",
+      "email": "support-cn@example.com",
+      "timezone": "Asia/Shanghai",
+      "schedule": { "days": [1, 2, 3, 4, 5], "open": "09:00", "close": "17:00" },
+      "hours": {
+        "ja": "月〜金 9:00〜17:00(中国標準時)",
+        "en": "Mon–Fri 9:00–17:00 (China Standard Time)",
+        "zh": "周一至周五 9:00–17:00(中国标准时间)"
+      }
+    },
+    {
+      "region": "sea",
+      "phone": "+65-555-0100",
+      "email": "support-sea@example.com",
+      "timezone": "Asia/Singapore",
+      "schedule": { "days": [1, 2, 3, 4, 5], "open": "09:00", "close": "17:00" },
+      "hours": {
+        "ja": "月〜金 9:00〜17:00(シンガポール時間)",
+        "en": "Mon–Fri 9:00–17:00 (Singapore Time)",
+        "zh": "周一至周五 9:00–17:00(新加坡时间)"
+      }
+    }
+  ]
+}

@@ -20,6 +20,13 @@
       error: "FAQデータを読み込めませんでした。",
       products: "対象製品",
       updated: "更新日",
+      contactTitle: "お問い合わせ窓口",
+      phone: "電話",
+      email: "メール",
+      hours: "受付時間",
+      timezone: "タイムゾーン",
+      openNow: "現在受付中",
+      closedNow: "現在受付時間外",
       footer: "A社 製品サポートFAQ(国内外サポート拠点共通)"
     },
     en: {
@@ -40,6 +47,13 @@
       error: "Failed to load FAQ data.",
       products: "Products",
       updated: "Updated",
+      contactTitle: "Contact Us",
+      phone: "Phone",
+      email: "Email",
+      hours: "Business hours",
+      timezone: "Time zone",
+      openNow: "Open now",
+      closedNow: "Closed now",
       footer: "Company A Product Support FAQ (shared across global support sites)"
     },
     zh: {
@@ -60,6 +74,13 @@
       error: "无法加载常见问题数据。",
       products: "适用产品",
       updated: "更新日期",
+      contactTitle: "联系窗口",
+      phone: "电话",
+      email: "邮箱",
+      hours: "受理时间",
+      timezone: "时区",
+      openNow: "当前受理中",
+      closedNow: "当前非受理时间",
       footer: "A公司 产品支持常见问题(全球支持中心通用)"
     }
   };
@@ -67,6 +88,7 @@
   var SUPPORTED = Object.keys(UI);
   var state = { lang: "ja", region: "all", pcategory: "all", psub: "all", topic: "all", query: "" };
   var data = null;
+  var contacts = null;
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -281,9 +303,90 @@
     $("empty").hidden = items.length !== 0;
   }
 
+  var PHONE_RE = /^\+\d{1,3}(-\d{1,6}){1,4}$/;
+  var EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+  var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  function toMinutes(hhmm) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || "");
+    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+  }
+
+  // 現地時刻で受付中か判定。判定できない場合は null
+  function isOpenNow(c) {
+    try {
+      var s = c.schedule;
+      var open = toMinutes(s.open);
+      var close = toMinutes(s.close);
+      if (open === null || close === null) return null;
+      var parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: c.timezone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+      }).formatToParts(new Date());
+      var v = {};
+      parts.forEach(function (p) { v[p.type] = p.value; });
+      var day = WEEKDAYS.indexOf(v.weekday);
+      var now = Number(v.hour) * 60 + Number(v.minute);
+      if (day === -1 || s.days.indexOf(day) === -1) return false;
+      return now >= open && now < close;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setLink(el, scheme, value, valid, href) {
+    el.textContent = "";
+    if (!valid) {
+      el.textContent = value;
+      return;
+    }
+    var a = document.createElement("a");
+    a.href = scheme + href;
+    a.textContent = value;
+    el.appendChild(a);
+  }
+
+  function findContact(region) {
+    if (!contacts) return null;
+    for (var i = 0; i < contacts.length; i++) {
+      if (contacts[i].region === region) return contacts[i];
+    }
+    return null;
+  }
+
+  function renderContact() {
+    var box = $("contact");
+    var c = state.region === "all" ? null : findContact(state.region);
+    if (!c) {
+      box.hidden = true;
+      return;
+    }
+    var t = UI[state.lang];
+    var title = t.contactTitle;
+    if (data) title += " - " + labelOf(data.regions, state.region, state.lang);
+    $("contact-title").textContent = title;
+    $("contact-phone-label").textContent = t.phone;
+    $("contact-email-label").textContent = t.email;
+    $("contact-hours-label").textContent = t.hours;
+    $("contact-tz-label").textContent = t.timezone;
+    setLink($("contact-phone"), "tel:", c.phone, PHONE_RE.test(c.phone), c.phone.replace(/-/g, ""));
+    setLink($("contact-email"), "mailto:", c.email, EMAIL_RE.test(c.email), c.email);
+    $("contact-hours").textContent = c.hours[state.lang] || c.hours.en;
+    $("contact-tz").textContent = c.timezone;
+
+    var open = isOpenNow(c);
+    var status = $("contact-status");
+    status.hidden = open === null;
+    if (open !== null) {
+      status.textContent = open ? t.openNow : t.closedNow;
+      status.className = "contact-status " + (open ? "open" : "closed");
+    }
+    box.hidden = false;
+  }
+
   function render() {
     renderStatic();
     renderList();
+    renderContact();
   }
 
   function bind() {
@@ -292,13 +395,28 @@
       try { localStorage.setItem("faq.lang", state.lang); } catch (err) { /* ignore */ }
       render();
     });
-    $("region").addEventListener("change", function (e) { state.region = e.target.value; renderList(); });
+    $("region").addEventListener("change", function (e) { state.region = e.target.value; renderList(); renderContact(); });
     $("topic").addEventListener("change", function (e) { state.topic = e.target.value; renderList(); });
     $("search").addEventListener("input", function (e) { state.query = e.target.value.trim(); renderList(); });
   }
 
+  // 窓口情報の読み込み失敗はFAQ表示に影響させない(窓口のみ非表示)
+  function loadContacts() {
+    fetch("data/contacts.json", { cache: "no-cache" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        contacts = json.contacts;
+        renderContact();
+      })
+      .catch(function () { contacts = null; });
+  }
+
   function init() {
     state.lang = detectLang();
+    loadContacts();
     fetch("data/faq.json", { cache: "no-cache" })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
